@@ -22,6 +22,8 @@ iris-classification/
 │   ├── __init__.py
 │   └── model.py
 ├── tests/test_model.py
+├── notebooks/iris_exploration.ipynb
+├── .github/workflows/ci.yml
 ├── models/                 # generated model artifact (not committed)
 ├── reports/                # generated metrics (not committed)
 ├── app.py                  # optional Streamlit demo
