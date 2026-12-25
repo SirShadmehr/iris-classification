@@ -1,62 +1,138 @@
 # Iris Flower Classification
 
-## Project Overview
-This project uses machine learning to classify Iris flowers into three species based on their petal measurements.
+A reproducible machine-learning project that predicts one of the three Iris species from four flower measurements. The repository includes data validation, a leakage-safe scikit-learn pipeline, stratified evaluation, automated tests, and an optional Streamlit demo.
 
-## Dataset
-The Iris dataset contains 150 samples and 3 species:
-- Iris-setosa
-- Iris-versicolor
-- Iris-virginica
+## Project overview
 
-## Features
-The model uses two features:
-- Petal Length
-- Petal Width
+- **Task:** multiclass classification
+- **Dataset:** 150 samples, 4 numeric features, 3 species
+- **Features:** sepal length, sepal width, petal length, petal width (cm)
+- **Model:** StandardScaler + RBF Support Vector Classifier
+- **Evaluation:** stratified 80/20 holdout set and 5-fold stratified cross-validation on the training split
+- **Metrics:** accuracy, macro F1, and per-class precision/recall/F1
 
-## Machine Learning Models
-Several classification algorithms were evaluated:
-- K-Nearest Neighbors (KNN)
-- Logistic Regression
-- Decision Tree
-- Random Forest
-- Support Vector Machine (SVM)
+The model is intentionally kept simple: this is a small, well-understood benchmark dataset, so the goal is transparent and reproducible engineering rather than claiming production-grade predictive performance.
 
-## Final Model
-The final model is an SVM classifier with StandardScaler in a Scikit-learn Pipeline.
+## Repository structure
 
-## Results
-- Best cross-validation accuracy: 96.67%
-- Final test accuracy: 93.33%
-
-## Technologies
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Matplotlib
-- Seaborn
-- Jupyter Notebook
-- Joblib
-
-## Project Structure
 ```text
 iris-classification/
-├── data/
-│   └── iris.data
-├── models/
-│   └── iris_svm_pipeline.joblib
-├── notebooks/
-│   └── iris_classification.ipynb
-├── README.md
-└── requirements.txt
+├── data/iris.data
+├── src/iris_classifier/
+│   ├── __init__.py
+│   └── model.py
+├── tests/test_model.py
+├── notebooks/iris_exploration.ipynb
+├── .github/workflows/ci.yml
+├── models/                 # generated model artifact (not committed)
+├── reports/                # generated metrics (not committed)
+├── app.py                  # optional Streamlit demo
+├── pyproject.toml
+├── requirements.txt
+└── README.md
 ```
 
-## How to Run
-1. Install dependencies:
-   `pip install -r requirements.txt`
-2. Open the Jupyter Notebook.
-3. Run the notebook cells to explore the analysis and train the model.
+## Quick start
 
-## Author
-GhosstCoodde
+Python 3.10 or newer is recommended.
+
+### 1. Clone and create an environment
+
+```bash
+git clone https://github.com/SirShadmehr/iris-classification.git
+cd iris-classification
+python -m venv .venv
+```
+
+Activate the environment:
+
+**Windows PowerShell**
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+```bash
+source .venv/bin/activate
+```
+
+### 2. Install
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev,demo]"
+```
+
+Without the web demo:
+
+```bash
+python -m pip install -e ".[dev]"
+```
+
+### 3. Train and evaluate
+
+Run from the repository root:
+
+```bash
+python -m iris_classifier.model
+```
+
+Optional custom paths:
+
+```bash
+python -m iris_classifier.model --data data/iris.data --model-output models/iris_svm_pipeline.joblib --metrics-output reports/metrics.json
+```
+
+The command creates the model and metrics files locally. They are intentionally excluded from Git so generated binary artifacts do not clutter the source history.
+
+### 4. Run tests
+
+```bash
+pytest
+```
+
+### 5. Launch the interactive demo
+
+Train the model first, then run:
+
+```bash
+streamlit run app.py
+```
+
+Enter the four flower measurements to see the predicted species and class probability scores.
+
+## Evaluation methodology
+
+1. Validate missing values, numeric features, and known target labels.
+2. Create a stratified train/test split with a fixed random seed.
+3. Keep StandardScaler inside the scikit-learn Pipeline, so scaling is fitted separately within each cross-validation fold and only on training data.
+4. Use five-fold stratified cross-validation to estimate training-set performance.
+5. Fit the final model on the full training split and evaluate it once on the held-out test split.
+
+Do not use the test set to tune hyperparameters. If tuning is added, use cross-validation or a separate validation set, then reserve the test set for final evaluation.
+
+## Reproducibility
+
+- Fixed random seed: `42`
+- Dependencies and optional extras are declared in `pyproject.toml`
+- Dataset is stored in `data/iris.data`
+- Model training and evaluation are available from one command
+- Automated tests cover dataset loading, invalid input, and prediction shape
+
+## Limitations
+
+- Iris is a small, clean, classic teaching dataset; results do not demonstrate performance on noisy real-world data.
+- The holdout score can vary with the particular split. Use the metrics generated by the current code rather than assuming an earlier notebook score.
+- SVC probability outputs are estimates and should not be interpreted as calibrated certainty.
+- The Streamlit app is a demonstration, not a production deployment.
+
+## Next improvements
+
+- Add a confusion-matrix visualization and model-comparison report.
+- Add GitHub Actions CI for automated testing.
+- Add input-range validation and a more polished demo.
+- Publish a reproducible demo deployment.
+
+## License
+
+No license is currently specified. Add a license file if you want to grant others explicit permission to reuse the code.
